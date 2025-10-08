@@ -11,7 +11,7 @@ async def scrape_container_links(context, start_page, end_page):
     """
     ads_links = []
     for page_num in range(start_page, end_page + 1):
-        list_url = f"https://www.bizbuysell.com/businesses-for-sale/{page_num}/?q=ZGxhPTM%253D"
+        list_url = f"https://www.bizbuysell.com/businesses-for-sale/{page_num}/?q=Y2Zmcm9tPTIwMDAwMCZsdD0zMCw0MCw4MA%3D%3D"
         print(f"🔍 Scraping page {page_num}: {list_url}")
 
         page = await context.new_page()
