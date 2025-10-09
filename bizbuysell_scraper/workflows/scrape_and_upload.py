@@ -36,7 +36,7 @@ async def run_scraper():
         print("🚀 Starting scraper...")
 
         # Step 1: take the first 5 pages
-        links = await scrape_container_links(context, start_page=1, end_page=1)
+        links = await scrape_container_links(context, start_page=1, end_page=5)
         print(f"🔗 Total links collected: {len(links)}")
 
         # Step 2 & 3: scrape the details of each link and push them directly to Airtable
