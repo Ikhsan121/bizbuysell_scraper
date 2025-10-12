@@ -5,7 +5,7 @@ from ..config import  REQUESTS_PER_SECOND
 
 limiter = AsyncLimiter(REQUESTS_PER_SECOND, 1)
 
-async def scrape_container_links(context, start_page, end_page):
+async def scrape_container_links(page, start_page, end_page):
     """
     Ambil semua URL iklan dari halaman listing.
     """
@@ -14,7 +14,6 @@ async def scrape_container_links(context, start_page, end_page):
         list_url = f"https://www.bizbuysell.com/businesses-for-sale/{page_num}/?q=Y2Zmcm9tPTIwMDAwMCZsdD0zMCw0MCw4MA%3D%3D"
         print(f"🔍 Scraping page {page_num}: {list_url}")
 
-        page = await context.new_page()
         webdriver_status = await page.evaluate("navigator.webdriver")
         print("webdriver status from listing: ", webdriver_status)
         async with limiter:  # rate limit
@@ -29,6 +28,5 @@ async def scrape_container_links(context, start_page, end_page):
 
         print(f"✅ Page {page_num} got {len(links)} links (total {len(ads_links)})")
         await asyncio.sleep(random.uniform(2, 5))
-        await page.close()
 
     return ads_links

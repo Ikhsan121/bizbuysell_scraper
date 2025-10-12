@@ -6,19 +6,16 @@ from ..config import CONCURRENCY_LIMIT
 
 semaphore = asyncio.Semaphore(CONCURRENCY_LIMIT)
 
-async def fetch_detail_page(context, url):
+async def fetch_detail_page(page, url):
     """
     Get details from each ad (async).
     """
     async with semaphore:
         try:
-            page = await context.new_page()
-            webdriver_status = await page.evaluate("navigator.webdriver")
-            print("webdriver status from details: ", webdriver_status)
+
             await page.goto(url,wait_until="domcontentloaded", timeout=30000)
             await page.wait_for_selector('h1.bfsTitle', timeout=30000)
             html = await page.content()
-            await page.close()
 
             soup = BeautifulSoup(html, "html.parser")
             # Extract details
@@ -137,7 +134,7 @@ async def fetch_detail_page(context, url):
         except Exception as e:
             print(f"[ERROR] Failed to scrape {url}: {e}")
             try:
-                await page.close()
+                pass
             except:
                 pass
             return None
