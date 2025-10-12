@@ -15,8 +15,10 @@ async def scrape_container_links(context, start_page, end_page):
         print(f"🔍 Scraping page {page_num}: {list_url}")
 
         page = await context.new_page()
+        webdriver_status = await page.evaluate("navigator.webdriver")
+        print("webdriver status from listing: ", webdriver_status)
         async with limiter:  # rate limit
-            await page.goto(list_url, timeout=30000)
+            await page.goto(list_url,wait_until="domcontentloaded",  timeout=30000)
             showcase_links = [await el.get_attribute("href") for el in await page.locator("a.showcase").element_handles()]
             diamond_links = [await el.get_attribute("href") for el in await page.locator("a.diamond").element_handles()]
             basic_links = [await el.get_attribute("href") for el in await page.locator("a.basic").element_handles()]

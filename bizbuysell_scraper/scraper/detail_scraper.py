@@ -13,8 +13,10 @@ async def fetch_detail_page(context, url):
     async with semaphore:
         try:
             page = await context.new_page()
-            await page.goto(url, timeout=30000)
-            await page.wait_for_selector('h1.bfsTitle', timeout=10000)
+            webdriver_status = await page.evaluate("navigator.webdriver")
+            print("webdriver status from details: ", webdriver_status)
+            await page.goto(url,wait_until="domcontentloaded", timeout=30000)
+            await page.wait_for_selector('h1.bfsTitle', timeout=30000)
             html = await page.content()
             await page.close()
 
