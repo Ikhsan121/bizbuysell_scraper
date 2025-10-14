@@ -14,8 +14,6 @@ async def scrape_container_links(page, start_page, end_page):
         list_url = f"https://www.bizbuysell.com/businesses-for-sale/{page_num}/?q=Y2Zmcm9tPTIwMDAwMCZsdD0zMCw0MCw4MA%3D%3D"
         print(f"🔍 Scraping page {page_num}: {list_url}")
 
-        webdriver_status = await page.evaluate("navigator.webdriver")
-        print("webdriver status from listing: ", webdriver_status)
         async with limiter:  # rate limit
             await page.goto(list_url,wait_until="domcontentloaded",  timeout=30000)
             showcase_links = [await el.get_attribute("href") for el in await page.locator("a.showcase").element_handles()]

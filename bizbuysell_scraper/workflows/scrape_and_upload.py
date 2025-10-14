@@ -5,59 +5,107 @@ from ..integrations.airtable import airtable_push
 from ..scraper.proxy import get_proxy_config_brightdata, get_proxy_config_dataimpulse
 import random
 import asyncio
+from datetime import datetime
 import os
+import asyncio
+import shutil
 
-# Get absolute path to the chrome_profiles/profile_1 directory
+# Get base path for profiles
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))  # goes up from workflows/
-PROFILE_PATH = os.path.join(BASE_DIR, "chrome_profiles", "profile_1")
+PROFILE_PATH = os.path.join(BASE_DIR, "chrome_profiles")
 
-
-
-async def block_resources(route, request):
-    if request.resource_type in ["image", "media", "font", "stylesheet"]:
-        await route.abort()
-    else:
-        await route.continue_()
+def create_new_profile_dir():
+    """Create a new Chrome user profile folder (e.g., profile_20251014_1530)"""
+    os.makedirs(PROFILE_PATH, exist_ok=True)
+    new_name = f"profile_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    new_path = os.path.join(PROFILE_PATH, new_name)
+    os.makedirs(new_path, exist_ok=True)
+    return new_path
 
 
 async def run_scraper():
     """
     Main orchestrator:
-    1. Open browser (Playwright)
-    2. Retrieve list of links
-    3. Scrape details from each link
-    4. Push directly to Airtable
+    - Open browser (Playwright)
+    - Retrieve list of links
+    - Scrape details from each link
+    - Push directly to Airtable
+    - Restart browser every 30 attempts (success or fail)
     """
+
+    initial_page = 26
+    final_page = 30
+    attempts_per_profile = 10  # after this, rotate profile
+
+    total_attempts = 0
+    profile_path = create_new_profile_dir()
     proxy = get_proxy_config_dataimpulse()
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch_persistent_context(
+        context = await p.chromium.launch_persistent_context(
             headless=False,
             proxy=proxy,
-            user_data_dir=PROFILE_PATH,
+            user_data_dir=profile_path,
             no_viewport=True,
             channel="chrome",
         )
-        page = await browser.new_page()
+        page = await context.new_page()
+        print(f"🚀 Started new browser session with profile: {profile_path}")
 
-        print("🚀 Starting scraper...")
+        for current_page in range(initial_page, final_page + 1):
+            print(f"\n📄 Processing page {current_page}...\n")
 
-        # Step 1: take the first 5 pages
-        links = await scrape_container_links(page=page, start_page=1, end_page=5)
-        print(f"🔗 Total links collected: {len(links)}")
-        print(links)
+            links = await scrape_container_links(page=page, start_page=current_page, end_page=current_page)
+            print(f"🔗 Collected {len(links)} links on page {current_page}")
 
-        # Step 2 & 3: scrape the details of each link and push them directly to Airtable
-        success_count = 0
-        for link in links:
-            data = await fetch_detail_page(page=page, url=link)
-            if data:
-                await airtable_push([data])  # push
-                success_count += 1
-                print(f"✅ Pushed record {success_count}: {link}")
-            # # random delay between 2–5 seconds
-            delay = random.uniform(2, 5)
-            print(f"⏳ Sleeping {delay:.2f}s before next request...")
-            await asyncio.sleep(delay)
-        await browser.close()
-        print(f"🏁 Scraper finished. Total records pushed: {success_count}")
+            for idx, link in enumerate(links, 1):
+                total_attempts += 1
+
+                try:
+                    data = await fetch_detail_page(page=page, url=link)
+                    if data:
+                        await airtable_push([data])
+                        print(f"✅ Pushed record {total_attempts}: {link}")
+                    else:
+                        print(f"⚠️ No data scraped for {link}")
+
+                except Exception as e:
+                    print(f"❌ Error on {link}: {e}")
+
+                delay = random.uniform(2, 5)
+                print(f"⏳ Sleeping {delay:.2f}s before next request...")
+                await asyncio.sleep(delay)
+
+                # Rotate browser and profile every 30 attempts
+                if total_attempts % attempts_per_profile == 0:
+                    print(f"\n♻️ Attempt #{total_attempts} reached — restarting browser with new profile...\n")
+                    await context.close()
+
+                    try:
+                        shutil.rmtree(profile_path)
+                        print(f"🧹 Removed old profile: {profile_path}")
+                    except Exception as e:
+                        print(f"⚠️ Failed to remove old profile: {e}")
+
+                    # Start a new browser session
+                    profile_path = create_new_profile_dir()
+                    proxy = get_proxy_config_dataimpulse()
+                    context = await p.chromium.launch_persistent_context(
+                        headless=False,
+                        proxy=proxy,
+                        user_data_dir=profile_path,
+                        no_viewport=True,
+                        channel="chrome",
+                    )
+                    page = await context.new_page()
+                    print(f"🆕 Started new browser session with profile: {profile_path}")
+
+        await context.close()
+        print("🏁 Scraper finished all pages.")
+
+    # Final cleanup
+    try:
+        shutil.rmtree(profile_path)
+        print(f"🧹 Cleaned up final profile: {profile_path}")
+    except Exception as e:
+        print(f"⚠️ Failed to delete final profile folder: {e}")
