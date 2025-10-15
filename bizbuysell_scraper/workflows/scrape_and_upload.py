@@ -33,8 +33,8 @@ async def run_scraper():
     - Restart browser every 30 attempts (success or fail)
     """
 
-    initial_page = 26
-    final_page = 30
+    initial_page = 88
+    final_page = 120
     attempts_per_profile = 10  # after this, rotate profile
 
     total_attempts = 0
@@ -72,7 +72,7 @@ async def run_scraper():
                 except Exception as e:
                     print(f"❌ Error on {link}: {e}")
 
-                delay = random.uniform(2, 5)
+                delay = random.uniform(1, 2)
                 print(f"⏳ Sleeping {delay:.2f}s before next request...")
                 await asyncio.sleep(delay)
 

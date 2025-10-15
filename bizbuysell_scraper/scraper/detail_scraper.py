@@ -13,8 +13,8 @@ async def fetch_detail_page(page, url):
     async with semaphore:
         try:
 
-            await page.goto(url,wait_until="domcontentloaded", timeout=30000)
-            await page.wait_for_selector('h1.bfsTitle', timeout=30000)
+            await page.goto(url,wait_until="domcontentloaded", timeout=10000)
+            await page.wait_for_selector('h1.bfsTitle', timeout=10000)
             html = await page.content()
 
             soup = BeautifulSoup(html, "html.parser")

@@ -25,6 +25,6 @@ async def scrape_container_links(page, start_page, end_page):
             ads_links.extend(links)
 
         print(f"✅ Page {page_num} got {len(links)} links (total {len(ads_links)})")
-        await asyncio.sleep(random.uniform(2, 5))
+        await asyncio.sleep(random.uniform(1, 2))
 
     return ads_links
