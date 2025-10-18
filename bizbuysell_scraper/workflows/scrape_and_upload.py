@@ -3,6 +3,7 @@ from ..scraper.listing_scraper import scrape_container_links
 from ..scraper.detail_scraper import fetch_detail_page
 from ..integrations.airtable import airtable_push
 from ..scraper.proxy import get_proxy_config_brightdata, get_proxy_config_dataimpulse
+from ..config import START_PAGE, ENDPAGE
 import random
 import asyncio
 from datetime import datetime
@@ -33,8 +34,8 @@ async def run_scraper():
     - Restart browser every 30 attempts (success or fail)
     """
 
-    initial_page = 88
-    final_page = 120
+    initial_page = START_PAGE
+    final_page = ENDPAGE
     attempts_per_profile = 10  # after this, rotate profile
 
     total_attempts = 0
@@ -48,6 +49,7 @@ async def run_scraper():
             user_data_dir=profile_path,
             no_viewport=True,
             channel="chrome",
+
         )
         page = await context.new_page()
         print(f"🚀 Started new browser session with profile: {profile_path}")

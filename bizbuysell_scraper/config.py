@@ -28,3 +28,6 @@ USE_BRIGHTDATA = os.getenv("USE_BRIGHTDATA", "false").lower() == "true"
 BRIGHTDATA_PROXY = os.getenv("BRIGHTDATA_PROXY")
 
 
+# Pagination
+START_PAGE=1
+ENDPAGE=200

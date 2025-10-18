@@ -7,7 +7,7 @@ The project is designed to be **modular, scalable, and easy to extend** (e.g., s
 
 ## 🚀 Features
 
-* Scrapes the **first 5 pages** of BizBuySell business listings.  
+* Scrapes the **all listings** of BizBuySell business listings.  
 * Collects detailed information from each listing (title, location, asking price, broker details, etc.).  
 * **Asynchronous scraping** with Playwright + BeautifulSoup.  
 * Randomized request intervals to avoid bot detection.  
@@ -24,7 +24,9 @@ The project is designed to be **modular, scalable, and easy to extend** (e.g., s
 
 ```
 bizbuysell_scraper/
+│
 │── bizbuysell_scraper/
+│   ├── chrome_profiles/          # Stores persistent Chrome user profiles
 │   ├── config.py                 # Configuration & environment variables
 │   ├── main.py                   # Entry point
 │   ├── scraper/
@@ -103,7 +105,7 @@ python run.py
 This will:
 
 1. Launch the Playwright browser (with DataImpulse proxy if enabled).  
-2. Scrape listing URLs (first 5 pages by default).  
+2. Scrape listing URLs (first 200 pages by default).  
 3. Extract detailed info for each listing.  
 4. Push or update records in Airtable — adding new rows if the same listing appears with different EBITDA (e.g., price changes).
 
@@ -121,10 +123,9 @@ pytest
 
 ## 📌 Notes
 
-* Default scraping goes through the first **5 pages** (adjust in `config.py`).  
+* Default scraping goes through the page 1 until page 200 (adjust in `config.py`).  
 * Randomized delays are included to minimize bot detection.  
 * Airtable integration checks for duplicates using **both `Link` and `EBITDA`** fields.  
-* The scraper blocks image, video, and stylesheet requests to **speed up loading**.  
 * Fully modular design — easily extendable for other data sources or database backends.
 
 ---
