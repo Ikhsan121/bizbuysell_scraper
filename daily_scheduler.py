@@ -8,7 +8,7 @@ def job():
     subprocess.run(["python", "E:/PycharmProjects/bizbuysell_scraper_ver1.0/run.py"])
 
 # Schedule to run every day at 08:00 AM
-schedule.every().day.at("12:08").do(job)
+schedule.every().day.at("12:26").do(job)
 
 print("Daily scheduler is running... Press Ctrl+C to stop.")
 

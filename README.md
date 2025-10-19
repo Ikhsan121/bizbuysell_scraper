@@ -7,7 +7,7 @@ The project is designed to be **modular, scalable, and easy to extend** (e.g., s
 
 ## 🚀 Features
 
-* Scrapes the **all listings** of BizBuySell business listings.  
+* Scrapes **all listings** from BizBuySell.  
 * Collects detailed information from each listing (title, location, asking price, broker details, etc.).  
 * **Asynchronous scraping** with Playwright + BeautifulSoup.  
 * Randomized request intervals to avoid bot detection.  
@@ -15,8 +15,8 @@ The project is designed to be **modular, scalable, and easy to extend** (e.g., s
   * If both **Link** and **EBITDA** match → record is updated.
   * If **Link** is the same but **EBITDA** differs → new record is created (to track price or performance changes).  
 * Optional **DataImpulse residential proxy** support (replaces Bright Data).  
-* Playwright optimized to skip unnecessary media (faster scraping).  
-* Configurable via `.env` file.
+* Configurable via `.env` file.  
+* Optional **daily scheduler** to automatically run the scraper every day at a fixed time.
 
 ---
 
@@ -42,7 +42,8 @@ bizbuysell_scraper/
 ├── .env.example                  # Example environment file (copy to .env)
 ├── requirements.txt              # Dependencies
 ├── README.md
-└── run.py                        # Simple runner
+├── run.py                        # Simple runner
+└── daily_scheduler.py             # Runs the scraper automatically every day at a set time
 ```
 
 ---
@@ -111,6 +112,42 @@ This will:
 
 ---
 
+## ⏰ Automating Daily Runs
+
+You can automate the scraper to run **every day at 12:08 PM** using `daily_scheduler.py`.
+
+### daily_scheduler.py
+```python
+import schedule
+import time
+import subprocess
+
+def job():
+    print("Running my script...")
+    # Replace this with the path to your Python script
+    subprocess.run(["python", "E:/PycharmProjects/bizbuysell_scraper_ver1.0/run.py"])
+
+# Schedule to run every day at 12:08 PM
+schedule.every().day.at("12:08").do(job)
+
+print("Daily scheduler is running... Press Ctrl+C to stop.")
+
+# Keep the scheduler running
+while True:
+    schedule.run_pending()
+    time.sleep(60)
+```
+
+### To start the scheduler:
+```bash
+python daily_scheduler.py
+```
+
+Keep the window open — it will automatically run your scraper daily at **12:08 PM**.  
+You can also configure Windows Task Scheduler to start this script automatically when your computer starts.
+
+---
+
 ## 🧪 Testing
 
 Unit tests are stored under `tests/`. Run with:
@@ -123,13 +160,15 @@ pytest
 
 ## 📌 Notes
 
-* Default scraping goes through the page 1 until page 200 (adjust in `config.py`).  
-* Randomized delays are included to minimize bot detection.  
+* Default scraping goes through pages 1–200 (adjustable in `config.py`).  
+* Randomized delays minimize bot detection.  
 * Airtable integration checks for duplicates using **both `Link` and `EBITDA`** fields.  
-* Fully modular design — easily extendable for other data sources or database backends.
+* Fully modular design — easily extendable for other data sources or database backends.  
+* The `daily_scheduler.py` can be adjusted to different times by changing `schedule.every().day.at("HH:MM")`.
 
 ---
 
 ## 📜 License
 
 MIT License © 2025
+
