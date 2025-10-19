@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+env/
+.env
+.DS_Store
+
+# PyCharm
+.idea/
+
+# Playwright
+playwright/.cache/
+**/screenshots/
+**/videos/
+
+# Logs
+*.log
+
+# Test & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+
+# OS files
+Thumbs.db
